@@ -1,22 +1,24 @@
 # MIVC service and capability register
 
-This register tracks the platform structure. Entries marked planned are not implementation or availability claims.
+This register tracks the seven MIVC specialist service domains. A workspace or capability marked planned is not an implementation or availability claim.
 
 | Domain | Current disposition | Implementation location |
 |---|---|---|
 | Identity Center (DII) | Existing implementation work; verify each capability against its PR and release gates | [Metadusk Identity](https://github.com/Iamgetty/metadusk-identity) |
-| Trust Services | Planned | To be determined |
-| Digital Credential Services | Planned capability domain | To be determined |
-| Digital Signature and Trust Transactions | Planned capability domain | To be determined |
-| Identity Governance and Administration | Planned capability domain | To be determined |
-| Privacy and Consent Services | Planned capability domain | To be determined |
-| Identity Intelligence Services | Planned capability domain | To be determined |
+| Trust Services (MTS) | Verification implementation work exists; KYC/KYB/biometric remain partial and other capabilities require implementation/qualification | [Metadusk Identity](https://github.com/Iamgetty/metadusk-identity) |
+| Digital Credential Services | Workspace created; development not started | [services/digital-credential-services](../services/digital-credential-services/README.md) |
+| Digital Signature and Trust Transactions | Workspace created; development not started | [services/digital-signature-and-trust-transactions](../services/digital-signature-and-trust-transactions/README.md) |
+| Identity Governance and Administration | Workspace created; development not started | [services/identity-governance-and-administration](../services/identity-governance-and-administration/README.md) |
+| Privacy and Consent Services | Workspace created; development not started | [services/privacy-and-consent-services](../services/privacy-and-consent-services/README.md) |
+| Identity Intelligence Services | Workspace created; development not started | [services/identity-intelligence-services](../services/identity-intelligence-services/README.md) |
 
-## Repository decision rule
+## Repository and development boundaries
 
-Create a separate repository only when a capability needs an independent installation or release lifecycle, a distinct security boundary, separate operational ownership, or a separately consumable product interface.
-
-Until then, keep related capabilities within the owning service repository as modules with clear internal boundaries. Do not create empty repositories simply to mirror every row in this register.
+- The existing `Iamgetty/metadusk-identity` repository continues to contain the current DII and Trust Services implementation work. Do not split or migrate it as part of creating the five new workspaces.
+- The five planned service domains are established as directories under `services/` in this MIVC parent repository. They are not nested Git repositories or submodules.
+- When development begins, each service's code, tests, API contracts, documentation, and release evidence belong in its corresponding workspace.
+- Keep customer-installed deployments database-free, headless, and stateless. No hidden local persistence of customer identity, credential, MFA, session, or token data is permitted.
+- Do not merge or deploy without explicit approval.
 
 ## Status vocabulary
 
