@@ -2,34 +2,39 @@
 
 ## 1. Platform model
 
-Metadusk Identity & Verification Center (MIVC) is a platform domain composed of independently maintained services. The MIVC parent repository coordinates cross-service architecture and contracts; it is not a monolithic runtime and is not required by an installed service at runtime.
+Metadusk Identity & Verification Center (MIVC) is a platform domain composed of seven specialist service domains. The MIVC parent repository coordinates cross-service architecture and contracts and hosts the five service workspaces whose development has not yet started. It is not a monolithic runtime and is not required by an installed service at runtime.
 
-## 2. Initial service: Metadusk Identity
+## 2. Existing implementation repository: Metadusk Identity
 
 Repository: https://github.com/Iamgetty/metadusk-identity
 
-Metadusk Identity is the first service under MIVC. It provides the Identity Center (DII) capability and owns its implementation, tests, versioning, and release lifecycle.
+The existing `metadusk-identity` repository contains implementation work for two MIVC domains:
 
-Review implementation against two distinct operating contexts:
+- **Identity Center (DII):** identity authority, account and identity lifecycle, and identity integration capabilities.
+- **Trust Services (MTS):** verification capabilities, including the work tracked in the verification capability registry.
+
+Keep the existing repository intact while these two domains are completed and qualified. Do not split or migrate it as part of this structural change.
+
+Review its implementation against two distinct operating contexts:
 
 1. **Metadusk-operated authority:** central first-party identity services may use durable infrastructure where required for account, session, recovery, revocation, and protocol state.
-2. **Customer/client-installed mode:** installation and operation must not impose a database, Redis, or local persistence requirement. It must not silently retain customer identities, credentials, sessions, or tokens. If a requested capability requires durable state, it must use a customer-selected or remote authoritative service, or be explicitly unavailable in stateless mode.
+2. **Customer/client-installed mode:** installation and operation must not impose a database, Redis, or local persistence requirement. It must not silently retain customer identities, credentials, sessions, MFA secrets, or tokens. If a requested capability requires durable state, it must use a customer-selected or remote authoritative service, or be explicitly unavailable in stateless mode.
 
 These contexts must not be conflated in configuration, documentation, tests, or release claims.
 
-## 3. MIVC capability domains
+## 3. Five service workspaces in this repository
 
-The platform capability map includes:
+The following service workspaces live under `services/` in the MIVC parent repository:
 
-- Identity Center (DII)
-- Trust Services
-- Digital Credential Services
-- Digital Signature and Trust Transactions
-- Identity Governance and Administration
-- Privacy and Consent Services
-- Identity Intelligence Services
+- `services/digital-credential-services/` — Digital Credential Services
+- `services/digital-signature-and-trust-transactions/` — Digital Signature and Trust Transactions
+- `services/identity-governance-and-administration/` — Identity Governance and Administration
+- `services/privacy-and-consent-services/` — Privacy and Consent Services
+- `services/identity-intelligence-services/` — Identity Intelligence Services
 
-These are domain boundaries, not an automatic instruction to create seven repositories. Create a separate service repository only when a capability has a genuinely independent installation, release, security, operational, or ownership boundary. Otherwise, keep it as a well-defined module within its owning service.
+Each directory is a service workspace, not a nested Git repository or submodule. When development begins, keep its implementation, tests, versioned API contracts, documentation, and release evidence within its own directory. The MIVC parent repository remains the Git and governance boundary.
+
+The workspaces are currently structural placeholders. Their creation does not mean development has started or that their services are implemented.
 
 ## 4. Cross-service contracts
 
@@ -46,20 +51,25 @@ Before services integrate, define and version explicit contracts for:
 
 Do not share private keys, password material, session secrets, or other sensitive state through shared packages or cross-service contracts.
 
-## 5. Security and state rules
+## 5. Security, installation, and state rules
 
+- Keep every service headless and API-first; no mandatory dashboard or frontend.
+- Keep provider integrations replaceable and provider-neutral.
+- Customer-installed deployments must be database-free and stateless.
+- Do not introduce mandatory PostgreSQL, MySQL, SQLite, Redis, local files, or another persistence layer for customer-installed mode.
+- Do not silently persist customer identities, credentials, passwords, MFA secrets, sessions, or tokens.
+- Where durable state is necessary, use an explicitly selected customer-controlled or remote authoritative service; otherwise make the stateful capability unavailable in stateless mode.
+- Keep Metadusk-operated infrastructure separate from customer-installed deployment assumptions.
 - Use least-privilege service identities and scoped credentials.
 - Validate inputs at trust boundaries.
 - Keep secrets out of source control, logs, and client bundles.
-- Use cryptographic algorithms and key handling appropriate to the security purpose.
-- Make provider integrations replaceable and test failure paths.
 - Treat security-critical dependency failures as unavailable; do not silently downgrade.
-- Do not claim durability for in-memory state.
 - Define data ownership, retention, deletion, and revocation semantics for every stateful capability.
 
 ## 6. Delivery rules
 
-- Develop service implementation in its service repository.
+- Develop each of the five planned services inside its corresponding `services/<service-name>/` workspace in this repository.
+- Keep DII and Trust Services implementation in the existing `Iamgetty/metadusk-identity` repository until their launch and any later migration decision is explicitly approved.
 - Use feature branches and pull requests for subsequent changes.
 - Run relevant unit, integration, security, and compatibility tests before merge.
 - Do not merge or deploy without explicit approval.
